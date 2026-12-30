@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join StayEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/navigation.css">
+    <link rel="stylesheet" href="/signup.css">
+</head>
+<body>
+
+    <%- include('../partials/navigation') %>
+
+    <div class="auth-wrapper">
+        <div class="visual-panel signup-bg">
+            <div class="visual-overlay"></div>
+            <div class="visual-content">
+                <span class="tag">Start Your Journey</span>
+                <h1>Discover <br><span>New Horizons.</span></h1>
+                <p>Whether you're sharing your home or finding a new one, StayEase makes the transition seamless and beautiful.</p>
+                
+                <div class="benefit-list">
+                    <div class="benefit-item">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Secure verified listings</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>24/7 Premium Support</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-panel">
+            <div class="form-container">
+                <header class="form-header">
+                    <h2>Create Account</h2>
+                    <p>Join our community of hosts and travelers today.</p>
+                </header>
+
+                <% if (errorMessages && errorMessages.length > 0) { %>
+                    <div class="alert-box">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <div class="error-list">
+                            <% errorMessages.forEach((error) => { %>
+                                <span><%= error %></span>
+                            <% }) %>
+                        </div>
+                    </div>
+                <% } %>
+
+                <form action="/signup" method="POST" class="auth-form">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <input type="text" name="FirstName" id="FirstName" placeholder=" " value="<%= oldInput ? oldInput.FirstName : '' %>" required>
+                            <label for="FirstName">First Name</label>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" name="LastName" id="LastName" placeholder=" " value="<%= oldInput ? oldInput.LastName : '' %>" required>
+                            <label for="LastName">Last Name</label>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="email" name="Email" id="Email" placeholder=" " value="<%= oldInput ? oldInput.Email : '' %>" required>
+                        <label for="Email">Email Address</label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="password" name="Password" id="Password" placeholder=" " required>
+                        <label for="Password">Password</label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="password" name="ConfirmPassword" id="ConfirmPassword" placeholder=" " required>
+                        <label for="ConfirmPassword">Confirm Password</label>
+                    </div>
+
+                    <div class="input-group select-group">
+                        <select name="Type" required>
+                            <option value="" disabled <%= !oldInput ? 'selected' : '' %>>Register as...</option>
+                            <option value="user" <%= oldInput && oldInput.Type === "user" ? "selected" : "" %>>Guest (Traveler)</option>
+                            <option value="host" <%= oldInput && oldInput.Type === "host" ? "selected" : "" %>>Host (Owner)</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <span>Join StayEase</span>
+                        <i class="fa-solid fa-user-plus"></i>
+                    </button>
+
+                    <p class="switch-auth">
+                        Already have an account? <a href="/login">Sign in</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

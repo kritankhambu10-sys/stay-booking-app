@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= homeTitle %></title>
+  <link rel="stylesheet" href="/home.css">
+  <link rel="stylesheet" href="/navigation.css">
+</head>
+
+<body>
+
+  <%- include('../partials/navigation') %>
+
+  <main>
+    <h1>Welcome to Airbud</h1>
+
+    <div class="card-container">
+      <% home.forEach((h) => { %>
+        <div class="home-card">
+          <img src="<%= h.Photo %>" alt="<%= h.HouseName %>" class="home-photo">
+
+          <div class="home-info">
+            <h2 class="home-name"><%= h.HouseName %></h2>
+            <p class="home-location"><i class="fa-solid fa-location-dot"></i> <%= h.LocationName %></p>
+            <p class="home-price">Rs. <%= h.Price %> / night</p>
+            <p class="home-rating">⭐ <%= h.Rating %></p>
+
+            <div class="detail-book">
+              <a href="/home/<%= h._id %>" class="home-details">Details</a>
+
+              <!-- Form to add home to favourites -->
+              <form action="/favourates" method="POST">
+                <input type="hidden" name="_id" value="<%= h._id %>">
+                <button>Add to Favourate</button>
+              </form>
+
+              <!-- Sending the home.id value in a POST request.
+                   The server can access it using req.body.id -->
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+  </main>
+
+</body>
+</html>

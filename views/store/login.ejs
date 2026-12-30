@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/navigation.css">
+    <link rel="stylesheet" href="/login.css">
+</head>
+<body>
+
+    <%- include('../partials/navigation') %>
+
+    <div class="auth-wrapper">
+        <div class="visual-panel">
+            <div class="visual-overlay"></div>
+            <div class="visual-content">
+                <span class="tag">New Listings Daily</span>
+                <h1>Find your <br><span>perfect stay.</span></h1>
+                <p>Unlock access to the world's most unique homes and experiences. Join our community of explorers.</p>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <strong>12k+</strong>
+                        <span>Properties</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong>45k+</strong>
+                        <span>Reviews</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-panel">
+            <div class="form-container">
+                <header class="form-header">
+                    <h2>Welcome back</h2>
+                    <p>Enter your credentials to access your account</p>
+                </header>
+
+                <% if (errorMessages && errorMessages.length > 0) { %>
+                    <div class="alert-box">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span><%= errorMessages %></span>
+                    </div>
+                <% } %>
+
+                <form action="/login" method="POST" class="auth-form">
+                    <div class="input-group">
+                        <input type="email" name="Email" id="Email" placeholder=" " value="<%= Email %>" required>
+                        <label for="Email">Email Address</label>
+                        <i class="fa-regular fa-envelope field-icon"></i>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="password" name="Password" id="password" placeholder=" " required>
+                        <label for="password">Password</label>
+                        <i class="fa-regular fa-lock field-icon"></i>
+                        <button type="button" class="eye-btn" id="togglePassword">
+                            <i class="fa-regular fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+
+                    <div class="form-help">
+                        <label class="checkbox-container">
+                            <input type="checkbox">
+                            <span class="checkmark"></span>
+                            Remember me
+                        </label>
+                        <a href="#" class="forgot-link">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <span>Sign In</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <p class="switch-auth">
+                        New to StayEase? <a href="/signup">Create an account</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+</body>
+</html>

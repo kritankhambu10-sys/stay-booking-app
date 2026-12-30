@@ -1,0 +1,120 @@
+<nav class="navbar">
+  <div class="logo">
+    <a href="/">StayEase</a>
+  </div>
+
+  <ul class="nav-links">
+    <% if (isLoggedIn) { %>
+      <% if (Type.Type === "host") { %>
+        <li><a href="/host/host-home" class="nav-icon <%= status === 'hostHome' ? 'active' : '' %>" id="addHome" data-login= "<%=isLoggedIn%>" title="Dashboard"><i class="fa-solid fa-gauge-high"></i></a></li>
+        <li><a href="/host/add-home" class="nav-icon <%= status === 'addHome' ? 'active' : '' %>" title="Add Property"><i class="fa-solid fa-plus-circle"></i></a></li>
+        <li>
+    <a href="/host/Revenue-Overview" class="nav-icon <%= status === 'revenue' ? 'active' : '' %>" title="Earnings">
+      <i class="fa-solid fa-wallet"></i>
+    </a>
+  </li>
+      <% } else { %>
+        <!-- <li><a href="/home" class="nav-icon <%= status === 'home' ? 'active' : '' %>" title="Explore"><i class="fa-solid fa-house"></i></a></li> -->
+         <li><a href="/favourates"   id="fav" data-login= "<%=isLoggedIn%>"  class="nav-icon <%= status === 'favourate' ? 'active' : '' %>" title="Favorites"><i class="fa-regular fa-heart"></i></a></li>
+        <li><a href="/bookings" class="nav-icon <%= status === 'bookings' ? 'active' : '' %>" title="My Bookings"><i class="fa-solid fa-calendar-check"></i></a></li>
+
+      <% } %>
+<li>
+  <a href="/messages" class="nav-icon" id="messageIcon" title="Messages">
+    <i class="fa-regular fa-comment-dots"></i>
+    <span class="nav-badge"></span>
+  </a>
+</li>
+<style>
+  .nav-badge {
+  position: absolute;
+  top: 4px;
+  right: 0px;
+  background-color: #ff3b30; /* Instagram red */
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+</style>
+
+      <li class="nav-item-dropdown">
+        <a class="nav-icon notif-trigger <%= status === 'notifications' ? 'active' : '' %>" title="Notifications" style="cursor: pointer;">
+          <i class="fa-regular fa-bell"></i>
+        </a>
+
+        <div class="notification-popup" id="notifPopup">
+          <div class="notif-header">
+            <span>Notifications</span>
+            <button class="mark-read">Mark all as read</button>
+          </div>
+          <div class="notif-list">
+            <div class="notif-item">
+              <i class="fa-solid fa-circle-info"></i>
+              <div class="notif-info">
+                <p>Welcome to StayEase! Start exploring homes.</p>
+                <span>Just now</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li>
+        <a href="/logout" class="nav-icon logout-icon" title="Logout">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </a>
+      </li>
+
+    <% } else { %>
+      <li><a href="/login" class="nav-icon" title="Login"><i class="fa-solid fa-user-check"></i></a></li>
+      <li><a href="/signup" class="nav-icon" title="Join"><i class="fa-solid fa-user-plus"></i></a></li>
+    <% } %>
+  </ul>
+</nav>
+
+
+<script>
+
+const messageNum = document.querySelector(".nav-badge");
+
+function updateMsg(){
+  const cachedUnread = localStorage.getItem("unreadCount");
+if (cachedUnread && cachedUnread > 0) {
+  messageNum.style.display = "flex";
+  messageNum.textContent = cachedUnread;
+}
+}
+updateMsg()
+
+function loadPage() {
+  setTimeout(async () => {
+    const res = await fetch("http://localhost:3009/activeStatus", {
+      credentials: "include"
+    });
+    const data = await res.json();
+const cachedUnread = localStorage.getItem("unreadCount");
+    if (data.unread > 0) {
+      if(cachedUnread !== data.unread.toString()){
+      localStorage.setItem("unreadCount", data.unread);
+      updateMsg()
+      }
+    } else {
+      messageNum.style.display = "none";
+      localStorage.removeItem("unreadCount");
+    }
+
+    loadPage();
+  }, 2000); 
+}
+
+loadPage();
+
+</script>

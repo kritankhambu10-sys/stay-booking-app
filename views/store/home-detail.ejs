@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= home.HouseName %> | HomeStay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/navigation.css">
+    <link rel="stylesheet" href="/home-details.css">
+</head>
+<body>
+    <%- include('../partials/navigation') %>
+
+    <main class="page-container">
+        <header class="house-header">
+            <h1 class="house-title"><%= home.HouseName %></h1>
+            <div class="header-meta">
+                <div class="meta-left">
+                    <span class="rating-badge"><i class="fa-solid fa-star"></i> <%= home.Rating %></span>
+                    <span class="dot">•</span>
+                    <a href="#location" class="location-link"><%= home.LocationName %></a>
+                </div>
+                <div class="meta-right">
+                    <button class="icon-text-btn"><i class="fa-solid fa-arrow-up-from-bracket"></i> Share</button>
+                    <form action="/favourates" method="POST" style="display:inline;">
+                        <input type="hidden" name="_id" value="<%= home._id %>">
+                        <button class="icon-text-btn"><i class="fa-regular fa-heart"></i> Save</button>
+                    </form>
+                </div>
+            </div>
+        </header>
+
+        <section class="bento-gallery">
+            <div class="gallery-main" onclick="openGallery()">
+                <img src="<%= home.Photos[0]%>" alt="Main View">
+            </div>
+            
+            <div class="gallery-grid">
+                <img src="<%= home.Photos[1]%>" onclick="openGallery()">
+                <img src="<%= home.Photos[2]%>" onclick="openGallery()">
+                <img src="<%= home.Photos[3]%>" onclick="openGallery()">
+                <div class="gallery-more" onclick="openGallery()">
+                    <img src="<%= home.Photos[4]%>">
+                    <div class="more-overlay"><span><i class="fa-solid fa-images"></i> Show all</span></div>
+                </div>
+            </div>
+
+            <div id="fullGallery" class="gallery-overlay-container">
+                <div class="gallery-nav">
+                    <button class="close-gallery" onclick="closeGallery()">
+                        <i class="fa-solid fa-chevron-left"></i> 
+                    </button>
+                    <span class="gallery-title">All photos</span>
+                </div>
+                <div class="gallery-content">
+                    <% home.Photos.forEach(img=>{%>
+                    <img src="<%=img%>" class="full-view-img">
+
+                    <%})%>
+                </div>
+            </div>
+        </section>
+
+        <div class="content-layout">
+            <div class="info-column">
+                <section class="host-profile-card">
+                    <div class="host-identity">
+                        <div class="avatar-wrapper">
+                            <img src="https://ui-avatars.com/api/?name=<%= home.HostName || 'Host' %>&background=FF385C&color=fff" class="host-large-avatar">
+                            <div class="superhost-badge-icon"><i class="fa-solid fa-shield-heart"></i></div>
+                        </div>
+                        <div class="host-bio-summary">
+                            <h2 class="host-name">Hosted by <%= hostName || 'Local Expert' %></h2>
+                            <p class="host-joined">Joined in January 2024</p>
+                        </div>
+                    </div>
+                    <div class="host-stats">
+                        <div class="stat-item"><i class="fa-solid fa-star"></i> 450 Reviews</div>
+                        <div class="stat-item"><i class="fa-solid fa-shield-check"></i> Identity verified</div>
+                    </div>
+                    <div class="host-bio">
+                        <p><%= home.hostMessage %></p>
+                        <button class="contact-host-trigger" onclick="toggleModal('contactModal')">Contact Host</button>
+                    </div>
+                </section>
+
+                <hr class="section-divider">
+
+                <div class="house-highlights">
+                    <div class="highlight-item">
+                        <i class="fa-solid fa-door-open"></i>
+                        <div class="h-text"><strong>Self check-in</strong><p><%= home.selfCheckIn? "Check yourself in with the smartlock.":"Host will meet you in person to provide keys and a tour." %></p></div>
+
+                    </div>
+                    <div class="highlight-item">
+                        <i class="fa-solid fa-calendar-xmark"></i>
+                        <div class="h-text"><strong>Free cancellation</strong><p><%= home.selfCheckIn?"Full refund if cancelled 48 hours before check-in.":"Non-refundable. No refund will be issued regardless of when the cancellation occurs."%></p></div>
+                    </div>
+                </div>
+
+                <hr class="section-divider">
+
+                <section class="description-box">
+                    <h3>About this space</h3>
+                    <p><%= home.Description %></p>
+                </section>
+
+                <hr class="section-divider">
+
+                <section class="amenities-box">
+                    <h3>What this place offers</h3>
+                    <div class="amenity-grid">
+                        <div class="amenity"><i class="fa-solid fa-wifi"></i> Fast Wi-Fi</div>
+                        <div class="amenity"><i class="fa-solid fa-snowflake"></i> Air conditioning</div>
+                        <div class="amenity"><i class="fa-solid fa-kitchen-set"></i> Kitchen</div>
+                        <div class="amenity"><i class="fa-solid fa-car"></i> Free parking</div>
+                    </div>
+                </section>
+
+                <hr class="section-divider">
+
+                <section class="reviews-section">
+                    <div class="review-header">
+                        <h3><i class="fa-solid fa-star"></i> <%= home.Rating %> · 12 reviews</h3>
+                        <button class="secondary-outline-btn" onclick="toggleModal('reviewModal')">Write a review</button>
+                    </div>
+                    <div class="review-grid">
+
+                    </div>
+                </section>
+            </div>
+
+            <aside class="sidebar-column">
+                <div class="rare-find-card">
+                    <div class="rare-content"><strong>Rare find</strong><p>This place is usually booked.</p></div>
+                    <i class="fa-solid fa-gem gem-icon"></i>
+                </div>
+
+                <div class="booking-card">
+                    <div class="card-header">
+                        <span class="card-price">Rs. <span id="HomePrice"><%= home.Price %></span> <small>night</small></span>
+                    </div>
+
+                    <div class="booking-inputs">
+                        <div class="input-row">
+                            <div class="input-cell"><label>CHECK-IN</label><input id="checkIN" type="date"></div>
+                            <div class="input-cell border-left"><label>CHECKOUT</label><input id="checkOUT" type="date"></div>
+                        </div>
+                        <div class="input-cell border-top">
+                            <label>GUESTS</label>
+                            <select id="selectGuest"><option value="">Select Guests</option><option value="1">1 guest</option><option value="2">2 guests</option></select>
+                        </div>
+                    </div>
+
+
+                    <button class="primary-brand-btn" id="reserve-btn">Reserve Now</button>
+                
+                    <p class="no-charge-text">Total will be shown before payment</p>
+
+                    <div class="price-breakdown">
+                        <div class="price-row" id="pric-per-night"></div>
+                        <hr class="mini-divider">
+                        <div class="price-row total" id="totalAmt"></div>
+                    </div>
+                </div>
+                <div class="sidebar-actions">
+                    <a href="/rule/<%= home._id %>" class="report-link"><i class="fa-solid fa-circle-info"></i> View House Rules PDF</a>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <div id="contactModal" class="modal-backdrop">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleModal('contactModal')">&times;</span>
+            <h3>Message the Host</h3>
+            <form action="/userMessage" method="post">
+            <input type="hidden" name="hostId" value="<%=hostId%>">
+            <textarea type="text" placeholder="Ask the host a question..." name="message"></textarea>
+            <button class="primary-brand-btn" type="submit">Send Message</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="reviewModal" class="modal-backdrop">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleModal('reviewModal')">&times;</span>
+            <h3>Rate your stay</h3>
+            <form id="review">
+                <div class="star-rating">
+                    <input type="radio" id="star5" name="rating" value="5" /><label for="star5">★</label>
+                    <input type="radio" id="star4" name="rating" value="4" /><label for="star4">★</label>
+                    <input type="radio" id="star3" name="rating" value="3" /><label for="star3">★</label>
+                    <input type="radio" id="star2" name="rating" value="2" /><label for="star2">★</label>
+                    <input type="radio" id="star1" name="rating" value="1" /><label for="star1">★</label>
+                </div>
+                <textarea placeholder="Write about your experience..." required></textarea>
+                <button class="primary-brand-btn">Submit Review</button>
+            </form>
+        </div>
+    </div>
+
+
+
+
+
+<script>
+const reviewContainer = [];
+// --- Rating System Logic ---
+const reviewForm = document.querySelector("#review");
+let currentRating = 0;
+
+reviewForm.querySelectorAll('input[name="rating"]').forEach(input => {
+    input.addEventListener('change', (e) => {
+        currentRating = e.target.value;
+        console.log(`Selected Rating: ${currentRating} stars`);
+    });
+});
+
+
+reviewForm.addEventListener("submit", async(e) => {
+    e.preventDefault();
+
+    const comment = reviewForm.querySelector("textarea").value;
+
+    if (currentRating === 0) {
+        return alert("Please select a star rating!");
+    }
+
+     const params = new URLSearchParams();
+       params.append('rating', currentRating);
+       params.append('comment', comment);
+       params.append('homeId', pathname);
+
+       const obj =   {
+        createdAt: new Date(),
+    UserName: userName,
+    Comment: comment,
+    Rating: currentRating,
+  }
+
+  
+
+const response = await fetch("http://localhost:3009/homeReview",{
+    method:"post",
+    "Content-Type": "application/x-www-form-urlencoded",
+    body: params,
+    credentials:"include"
+})
+
+reviewContainer.unshift(obj)
+addReviewToUI()
+
+const data = await response.json();
+        const modal = document.querySelector("#reviewModal");
+        modal.style.display = "none";
+        reviewForm.reset();
+        currentRating = 0;
+});
+
+
+
+
+
+
+const homePrice = document.querySelector("#HomePrice")
+const checkIn = document.querySelector("#checkIN");
+const checkOut = document.querySelector("#checkOUT");
+let checkInDate;
+let checkOutDate;
+let guest;
+let days = 0;
+let total = 0
+
+
+function updatePrice(){
+document.querySelector("#pric-per-night").textContent = `Rs. ${Number(homePrice.innerText)} x ${days} nights`;
+document.querySelector("#totalAmt").textContent = `TotalRs. ${Number(homePrice.innerText) * days}`;
+
+}
+
+
+
+
+
+
+const selectGuest = document.querySelector("#selectGuest")
+
+selectGuest.addEventListener("change",(e)=>{
+    guest = e.target.value;
+})
+checkIn.addEventListener("change",(e)=>{
+
+if(checkOutDate){
+const d1 =  new Date(e.target.value);
+const d2 = new Date(checkOutDate);
+
+if(d2>d1){
+const diffInMs = d2 - d1; 
+const diffInDays = diffInMs / (1000 * 60 * 60 * 24);
+days = diffInDays;
+updatePrice()
+}else{  
+    e.target.value = "";
+    document.querySelector("#pric-per-night").textContent = "";
+document.querySelector("#totalAmt").textContent = "";
+
+    return alert("invalid date")
+}
+}
+    
+    checkInDate = e.target.value;
+})
+
+checkOut.addEventListener("change",(e)=>{
+
+if(checkInDate){
+const d1 =  new Date(e.target.value);
+const d2 = new Date(checkInDate);
+const diffInMs = d1 - d2; 
+if(diffInMs>0){
+const diffInDays = diffInMs / (1000 * 60 * 60 * 24);
+days = diffInDays;
+updatePrice()
+}else{  
+    e.target.value = "";
+    document.querySelector("#pric-per-night").textContent = "";
+    document.querySelector("#totalAmt").textContent = "";
+    return alert("invalid date")
+}
+}
+
+    checkOutDate = e.target.value;
+})
+
+    const pathname = window.location.pathname.split("/")[2]
+    const reserverBtn = document.querySelector("#reserve-btn");
+
+    reserverBtn.addEventListener('click',async (e)=>{
+
+    if(checkInDate && checkOutDate && guest && pathname && days){
+      const total = Number(homePrice.innerText) * days;
+       const params = new URLSearchParams();
+       params.append('homeId', pathname);
+       params.append('checkInDate', checkInDate);
+       params.append('checkOutDate', checkOutDate);
+       params.append('guest', guest);
+       params.append('days', days);
+       params.append('total', total);
+       console.log()
+
+        e.preventDefault();
+    const response = await fetch('http://localhost:3009/BookHome', {
+    method: 'Post',
+    headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+            },
+    body: params,
+    credentials: 'include',
+
+  });
+        }else{
+            alert("Invalid Action!")
+        }
+    })
+    
+
+
+    function toggleModal(id) {
+        const modal = document.getElementById(id);
+        modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    // --- Gallery Logic ---
+    function openGallery() {
+        const gallery = document.getElementById('fullGallery');
+        gallery.style.display = 'block';
+        document.body.style.overflow = 'hidden'; // Stop background scroll
+    }
+
+    function closeGallery() {
+        const gallery = document.getElementById('fullGallery');
+        gallery.style.display = 'none';
+        document.body.style.overflow = 'auto'; // Restore scroll
+    }
+
+    // Combined window click handler to handle all modals
+    window.onclick = (e) => { 
+        if(e.target.classList.contains('modal-backdrop')) {
+            e.target.style.display = 'none';
+        }
+    }
+
+
+    
+
+
+let ReviewSPlit = 0;
+let isAtBottom = false;
+let userName;
+
+
+    async function getReview(){
+        
+        const response = await fetch(`http://localhost:3009/getReview?homeId=${pathname}&page=${ReviewSPlit}`)
+        const data = await response.json()
+        userName = data.userName
+        const arr = data.splitData
+        if(arr.length >1){
+            reviewContainer.push(...arr)
+            addReviewToUI()
+     
+    }
+        
+      
+    }
+    getReview()
+
+
+
+
+
+window.addEventListener("scroll", () => {
+
+  const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+  const clientHeight = window.innerHeight;
+  const scrollHeight = document.documentElement.scrollHeight;
+
+  const reachedBottom = scrollTop + clientHeight >= scrollHeight - 1;
+
+  if (reachedBottom && !isAtBottom) {
+   ReviewSPlit += 5;
+   console.log("hello ass")
+   getReview()
+    isAtBottom = true;
+  }
+
+ 
+  if (!reachedBottom) {
+    isAtBottom = false;
+  }
+});
+
+    function addReviewToUI(){
+        const reviewGrid = document.querySelector(".review-grid")
+       reviewGrid.innerHTML = "";
+        reviewContainer.forEach(item=>{
+
+            const date = new Date(item.createdAt);
+            const readable = date.toLocaleDateString("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric"  
+});
+
+            const div = document.createElement('div')
+            div.className = "rev-user";
+            div.innerHTML =`
+                             <img src="https://ui-avatars.com/api/?name=${item.FirstName}+${item.LastName}&background=random" alt="Avatar" class="rev-avatar">
+                                <div><strong>${item.UserName}</strong><p>${readable}</p></div>
+                            </div>
+                            <p>${item.Comment}</p>
+            `;
+            reviewGrid.appendChild(div);
+            
+        })
+    }
+
+   
+</script>
+</body>
+</html>

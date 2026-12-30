@@ -1,0 +1,131 @@
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background-color: #f5f7fa; /* keep your background */
+      margin: 0;
+      padding-top: 80px; /* leave space for nav */
+    }
+
+    
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+
+    main {
+      display: flex;
+      justify-content: center;
+    }
+
+    main a {
+      display: inline-block;
+      padding: 12px 25px;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: transform 0.2s ease;
+    }
+
+    main a:hover {
+      transform: translateY(-2px);
+    }
+
+
+    /* Container for the thumbnails */
+.preview-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+    width: 100%;
+    margin-top: 15px;
+    position: relative;
+    z-index: 10; /* Keeps images above the hidden input */
+}
+
+/* Thumbnail card */
+.preview-item {
+    position: relative;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #eee;
+    border: 1px solid #ddd;
+}
+
+.preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Delete button */
+.preview-item button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: #ff385c;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+}
+
+.preview-item button:hover {
+    transform: scale(1.1);
+}
+
+/* Ensure the drop zone can still be clicked around the images */
+.file-drop-zone {
+    position: relative;
+    padding: 30px;
+    border: 2px dashed #ccc;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+}
+
+/* The actual input covers the whole area but sits behind the gallery buttons */
+#Photo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+#previewContainer {
+    display: flex;        
+    flex-direction: row;   
+    flex-wrap: wrap;      
+    gap: 15px;             
+    padding: 10px 0;
+    width: 100%;
+}
+

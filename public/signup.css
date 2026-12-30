@@ -1,0 +1,129 @@
+:root {
+    --brand: #FF385C;
+    --brand-dark: #D70466;
+    --text-main: #222222;
+    --text-light: #717171;
+    --bg-gray: #F7F7F7;
+    --border: #DDDDDD;
+}
+
+body, html { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; height: 100%; }
+
+.auth-wrapper { display: flex; min-height: calc(100vh - 80px); }
+
+/* --- Left Side Visual --- */
+.visual-panel.signup-bg {
+    flex: 1.2;
+    background: url('https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?q=80&w=1980&auto=format&fit=crop') no-repeat center center;
+    background-size: cover;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 60px;
+}
+
+.visual-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%);
+    z-index: 1;
+}
+
+.visual-content { position: relative; z-index: 2; color: white; max-width: 550px; }
+.tag { background: var(--brand); padding: 6px 14px; border-radius: 50px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.visual-content h1 { font-size: 52px; margin: 15px 0; line-height: 1.1; }
+.visual-content h1 span { color: var(--brand); }
+
+.benefit-list { margin-top: 30px; display: flex; flex-direction: column; gap: 15px; }
+.benefit-item { display: flex; align-items: center; gap: 12px; font-size: 16px; opacity: 0.9; }
+.benefit-item i { color: var(--brand); }
+
+/* --- Right Side Form --- */
+.form-panel { flex: 1; background: white; display: flex; align-items: center; justify-content: center; padding: 40px; }
+.form-container { width: 100%; max-width: 480px; }
+
+.form-header h2 { font-size: 32px; font-weight: 800; margin-bottom: 8px; color: var(--text-main); }
+.form-header p { color: var(--text-light); margin-bottom: 35px; }
+
+/* Grid for First/Last Name */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+/* Floating Label Inputs */
+.input-group { position: relative; margin-bottom: 20px; }
+.input-group input, .input-group select {
+    width: 100%;
+    padding: 24px 15px 10px 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 15px;
+    outline: none;
+    background: var(--bg-gray);
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+    appearance: none;
+}
+
+.input-group label {
+    position: absolute;
+    left: 15px;
+    top: 18px;
+    color: var(--text-light);
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+/* Float Label Animation */
+.input-group input:focus ~ label, 
+.input-group input:not(:placeholder-shown) ~ label {
+    top: 8px; font-size: 11px; color: var(--brand); font-weight: 700;
+}
+
+.input-group input:focus {
+    border-color: var(--brand);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(255, 56, 92, 0.1);
+}
+
+/* Custom Select Styling */
+.select-group i { position: absolute; right: 15px; top: 22px; color: var(--text-light); pointer-events: none; }
+
+/* Error Styling */
+.alert-box {
+    background: #FFF1F3;
+    color: var(--brand);
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    display: flex;
+    gap: 12px;
+    font-size: 14px;
+}
+.error-list { display: flex; flex-direction: column; }
+
+/* Submit Button */
+.submit-btn {
+    width: 100%;
+    background: var(--text-main);
+    color: white;
+    padding: 18px;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    transition: 0.3s;
+    margin-top: 10px;
+}
+
+.submit-btn:hover { background: var(--brand); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(255, 56, 92, 0.2); }
+
+.switch-auth { text-align: center; margin-top: 25px; color: var(--text-light); font-size: 14px; }
+.switch-auth a { color: var(--brand); text-decoration: none; font-weight: 700; }
+
+@media (max-width: 1100px) {
+    .visual-panel { display: none; }
+}

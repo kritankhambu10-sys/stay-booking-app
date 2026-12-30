@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Host Dashboard | StayEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/revenue-overview.css">
+    <link rel="stylesheet" href="/navigation.css">
+</head>
+<body>
+    <%- include('../partials/navigation') %>
+    <main class="dashboard-container">
+        <header class="dashboard-header">
+            <div class="header-text">
+                <h1>Host Dashboard</h1>
+                <p>Welcome back! Here is what's happening with your properties.</p>
+            </div>
+            <button class="add-property-btn"><i class="fa-solid fa-plus"></i> Add New Property</button>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon pink"><i class="fa-solid fa-wallet"></i></div>
+                <div class="stat-data">
+                    <label>Total Earnings</label>
+                    <h2 id="total-earnings"></h2>
+
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="stat-data">
+                    <label>Total Bookings</label>
+                    <h2 id="booking-count"></h2>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fa-solid fa-star"></i></div>
+                <div class="stat-data">
+                    <label>Avg. Rating</label>
+                    <h2>4.8</h2>
+                </div>
+            </div>
+        </section>
+
+        <div id="moving-item" style="
+            width: 150px; 
+            background: white; 
+            position: absolute; 
+            display: none;
+            z-index: 1000;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            overflow: hidden;
+            border: 1px solid #eee;
+        ">
+            <div  id="BookingRemove" style="padding: 10px; background: #fff5f5; color: #ff4d4d; cursor: pointer; border-bottom: 1px solid #eee;">
+                <strong><i class="fa-solid fa-trash"></i> Remove</strong>
+            </div>
+            <div  id="BookingCompleted" style="padding: 10px; background: #f5fff8; color: #00c853; cursor: pointer;">
+                <strong><i class="fa-solid fa-check"></i> Completed</strong>
+            </div>
+        </div>
+
+
+     
+        <section class="bookings-management">
+            <div class="section-header">
+                <h3>Recent Bookings</h3>
+                <div class="filter-group">
+                    <select id="statusFilter">
+                        <option value="All">All Bookings</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="bookings-table">
+                    <thead>
+                        <tr>
+                            <th>Guest</th>
+                            <th>Property</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Amount Earned</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+    let BookingId;
+    let BookingsContainer = [];
+    let currentStatus;
+    async function userBookings(status) {
+        const response = await fetch(`http://localhost:3009/host/userBookings?status=${status}`,{
+            credentials:"include"
+        })
+        const data = await response.json();
+       BookingsContainer = data.Bookings;
+       console.log(data)
+      document.querySelector("#total-earnings").textContent = `Rs. ${data.TotalEarning}`;
+      document.querySelector("#booking-count").textContent = data.BookedNumber;
+
+       fillBookingTable();
+    }
+   
+
+
+    userBookings("All Bookings")
+
+    document.querySelector("#statusFilter").addEventListener("change",(e)=>{
+        userBookings(e.target.value)
+        currentStatus = e.target.value;
+    })
+
+
+
+function fillBookingTable(){
+        const bookingsBody = document.querySelector("#bookings-body")
+        bookingsBody.innerHTML = "";
+
+        const statusColors = { "Pending": "#FFEDD5", "Confirmed": "#D1FAE5", "Completed": "#DBEAFE" };
+        const statusTextColors = { "Pending": "#9A3412", "Confirmed": "#065F46", "Completed": "#1E40AF" };
+
+         BookingsContainer.forEach(item => {
+            const tr = document.createElement('tr')
+            tr.innerHTML =`
+                <td>
+                    <div class="guest-cell">
+                        <img src="https://ui-avatars.com/api/?name=${item.userDetails.FirstName}+${item.userDetails.LastName}&background=random" alt="">
+                        <div><strong>${item.userDetails.FirstName} ${item.userDetails.LastName}</strong><p>${item.Guest} Guests</p></div>
+                    </div>
+                </td>
+                <td>${item.homeDetails.HouseName}</td>
+                <td>${item.CheckInDate}</td>
+                <td>${item.CheckOutDate}</td>
+                <td class="earn-amt">Rs. ${item.Total}</td>
+                <td><span class="badge" style="background: ${statusColors[item.Status]};color:${statusTextColors[item.Status]}">${item.Status}</span></td>
+                <td><button class="action-dots"><i class="fa-solid fa-ellipsis"></i></button></td>
+
+            `;
+
+            tr.querySelector(".action-dots").addEventListener("click",(e)=>{
+                BookingId = item._id;
+            })
+            bookingsBody.appendChild(tr);
+        });
+
+
+    }
+
+
+
+        const item = document.getElementById('moving-item');
+        window.addEventListener('click', (e) => {
+            const actionBtn = e.target.closest(".action-dots");
+
+            if (actionBtn) {
+                e.stopPropagation(); 
+                
+                // Get the button position relative to screen
+                const rect = actionBtn.getBoundingClientRect();
+                
+                // Calculate position relative to the whole page (adding scroll)
+                const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+                const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
+
+                item.style.display = 'block';
+                
+                // Position logic: rect.left + scrollX + offset
+                item.style.left = (rect.left + scrollX + 30) + "px"; 
+                item.style.top = (rect.top + scrollY - 10) + "px";
+
+            } else if (!item.contains(e.target)) {
+                // If you click outside the menu, it disappears
+                item.style.display = 'none';
+            }
+        });
+
+
+
+            document.addEventListener("DOMContentLoaded",(e)=>{
+            const BookingRemove =  document.querySelector("#BookingRemove");
+            const BookingCompleted =  document.querySelector("#BookingCompleted");
+            BookingRemove.addEventListener('click',(e)=>{
+                e.preventDefault()
+                handleAction("remove")
+                item.style.display = 'none';
+            })
+
+                      BookingCompleted.addEventListener('click',(e)=>{
+                        e.preventDefault()
+                 handleAction("markBook")
+                 item.style.display = 'none';
+            })
+                        })
+
+
+        async function handleAction(action) {
+            if(action === "markBook"){
+           const response = await fetch(`http://localhost:3009/host/markBooked?id=${BookingId}`,{
+                    credentials:"include",
+                    method:"PUT"
+                })
+            const data = await response.json()
+        
+            if(currentStatus === "Pending"){
+             BookingsContainer = BookingsContainer.filter(item=> item._id !== BookingId )
+                fillBookingTable()
+        
+            }else{
+           BookingsContainer = BookingsContainer.map(item=> item._id == BookingId? {...item,Status:"Completed"}  : item)
+           console.log(BookingsContainer)
+                fillBookingTable()
+
+            }
+
+
+            }
+            
+            if(action === "remove"){
+
+                const response = await fetch(`http://localhost:3009/host/removeBookig?id=${BookingId}`,{
+                    credentials:"include",
+                    method:"DELETE"
+                })
+                const data = await response.json()
+
+                BookingsContainer = BookingsContainer.filter(item=> item._id !== BookingId )
+                fillBookingTable()
+            }
+
+
+            
+        }
+        </script>
+
+</body>
+</html>

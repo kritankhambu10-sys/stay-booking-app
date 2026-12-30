@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= pageTitle %></title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/navigation.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f7f7f7; margin: 0; }
+        main { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        
+        .card-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+        .home-card { background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #ddd; transition: 0.3s; }
+        .home-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        
+        .home-photo { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+        .home-info { padding: 16px; }
+        .home-name { font-size: 18px; font-weight: 700; margin: 0; }
+        .home-location { color: #717171; font-size: 14px; margin: 8px 0; }
+        .home-price { font-weight: 700; color: #222; }
+
+        .edit-delete { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px; }
+        .edit-delete a { text-decoration: none; text-align: center; padding: 8px; border-radius: 6px; font-size: 14px; font-weight: 600; }
+        .btn-edit { background: #f0f0f0; color: #222; }
+        .btn-delete { border: 1px solid #FF385C; color: #FF385C; }
+        .btn-delete:hover { background: #FF385C; color: #fff; }
+    </style>
+</head>
+<body>
+    <%- include('../partials/navigation') %>
+    <main>
+        <div class="dashboard-header">
+            <h1>Your Properties</h1>
+            <a href="/host/add-home" class="btn-login" style="text-decoration: none;">+ Add New</a>
+        </div>
+        <div class="card-container">
+            <% hostHome.forEach((home) => { %>
+                <div class="home-card">
+                    <img src="<%= home.Photos[0] %>" class="home-photo">
+                    <div class="home-info">
+                        <h2 class="home-name"><%= home.HouseName %></h2>
+                        <p class="home-location"><i class="fa-solid fa-location-dot"></i> <%= home.LocationName %></p>
+                        <p class="home-price">Rs. <%= home.Price %> <span style="font-weight:400; font-size: 13px;">/ night</span></p>
+                        <div class="edit-delete">
+                            <a href="/host/edit-home/<%= home._id %>?flag=true" class="btn-edit"><i class="fa-solid fa-pen"></i> Edit</a>
+                            <a href="/host/home-delete/<%= home._id %>?flag=true" class="btn-delete" onclick="return confirm('Delete this listing?')"><i class="fa-solid fa-trash"></i> Delete</a>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    </main>
+</body>
+</html>

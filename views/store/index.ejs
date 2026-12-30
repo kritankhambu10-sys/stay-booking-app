@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeStay | Book Unique Homes & Experiences</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/navigation.css">
+  <link rel="stylesheet" href="/index.css">
+
+  <style>
+  </style>
+</head>
+<body>
+
+  <%- include('../partials/navigation') %>
+  <div class="nav-spacer"></div>
+
+  <header class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Not sure where to go? Perfect.</h1>
+      
+      <div class="search-container">
+        <div class="search-item">
+          <label>Location</label>
+          <input type="text" placeholder="Search destinations">
+        </div>
+        <div class="search-item">
+          <label>Check In</label>
+          <input type="text" placeholder="Add dates">
+        </div>
+        <div class="search-item">
+          <label>Who</label>
+          <input type="text" placeholder="Add guests">
+        </div>
+        <button class="search-btn">
+          <i class="fa fa-magnifying-glass"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="categories">
+    <div class="category-item active">
+        <i class="fa-solid fa-house"></i>
+        <span>All Homes</span>
+    </div>
+    <div class="category-item">
+      <i class="fa-solid fa-fire"></i>
+      <span>Trending</span>
+    </div>
+    <div class="category-item">
+      <i class="fa-solid fa-mountain-city"></i>
+      <span>Iconic Cities</span>
+    </div>
+    <div class="category-item">
+      <i class="fa-solid fa-umbrella-beach"></i>
+      <span>Beachfront</span>
+    </div>
+    <div class="category-item">
+      <i class="fa-solid fa-person-skiing"></i>
+      <span>Skiing</span>
+    </div>
+    <div class="category-item">
+      <i class="fa-solid fa-campground"></i>
+      <span>Camping</span>
+    </div>
+    <div class="category-item">
+      <i class="fa-solid fa-water"></i>
+      <span>Amazing Pools</span>
+    </div>
+  </nav>
+
+  <main class="listings">
+
+
+
+
+      <% registeredHouse.forEach((h) => { %>
+        <div class="home-card">
+          <a href="/home/<%= h._id %>" class="view-details-link">
+            <div class="image-wrapper">
+              <img src="<%= h.Photos[0]%>" alt="<%= h.HouseName %>" class="home-photo">
+              
+              <div class="rating-badge" style="display:none;"></div>
+               <% if(Type?.Type !== "host" && isLoggedIn){%>
+               <form action="/favourates" method="POST" class="delete-form">
+                <input type="hidden" name="_id" value="<%= h._id %>">
+                <button type="submit" class="delete-btn">
+                  <i class="fa-solid fa-heart"></i>
+                </button>
+              </form>
+              <%}%>
+            </div>
+
+            <div class="home-info">
+              <div class="info-header">
+                <h2 class="home-name"><%= h.HouseName %></h2>
+                <span class="rating"><i class="fa-solid fa-star"></i> <%= h.Rating %></span>
+              </div>
+              <p class="home-location"><%= h.LocationName %></p>
+              <p class="card-price"><b>Rs. <%= h.Price %></b> night</p>
+            </div>
+          </a>
+        </div>
+      <% }) %>
+
+
+
+
+       
+  </main>
+
+  <section class="host-cta">
+    <div>
+      <h2>Try Hosting</h2>
+      <p>Earn extra income and unlock new opportunities by sharing your space.</p>
+    </div>
+    <button class="btn-light">Learn More</button>
+  </section>
+
+  <footer style="padding: 40px 5%; border-top: 1px solid #eee; font-size: 14px; color: var(--gray); display: flex; justify-content: space-between;">
+    <p>&copy; 2025 HomeStay • Privacy • Terms • Sitemap</p>
+    <div style="display: flex; gap: 20px;">
+        <span><i class="fa-solid fa-globe"></i> English (US)</span>
+        <span>$ USD</span>
+    </div>
+  </footer>
+<script>
+
+
+const categories = document.querySelectorAll(".category-item");
+const listingsContainer = document.querySelector(".listings");
+
+
+categories.forEach(item => {
+  item.addEventListener('click', async () => {
+   
+    const categoryName = item.children[1].textContent.trim();
+
+   
+    categories.forEach(c => c.classList.remove('active'));
+    item.classList.add('active');
+    try {
+
+const response = await fetch(`/?category=${categoryName}`, {
+    headers: {
+        'Accept': 'application/json' 
+    }
+});
+
+const homes = await response.json(); 
+      console.log(homes)
+
+      renderListings(homes);
+    } catch (err) {
+      console.error("Failed to fetch listings:", err);
+    }
+  });
+});
+
+function renderListings(homes) {
+  listingsContainer.innerHTML = homes.home.map(h => `
+    <div class="home-card">
+      <a href="/home/${h._id}" class="view-details-link">
+        <div class="image-wrapper">
+          <img src="${h.Photos[0]}" alt="${h.HouseName}" class="home-photo">
+          <form action="/favourates" method="POST" class="delete-form">
+            <input type="hidden" name="_id" value="${h._id}">
+            <button type="submit" class="delete-btn"><i class="fa-solid fa-heart"></i></button>
+          </form>
+        </div>
+        <div class="home-info">
+          <div class="info-header">
+            <h2 class="home-name">${h.HouseName}</h2>
+            <span class="rating"><i class="fa-solid fa-star"></i> ${h.Rating}</span>
+          </div>
+          <p class="home-location">${h.LocationName}</p>
+          <p class="card-price"><b>Rs. ${h.Price}</b> night</p>
+        </div>
+      </a>
+    </div>
+  `).join('');
+}
+
+</script>
+
+</body>
+</html>

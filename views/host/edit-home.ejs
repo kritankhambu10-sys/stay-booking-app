@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= pageTitle %></title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/navigation.css">
+    <style>
+        :root { --brand: #FF385C; --brand-dark: #D70466; --dark: #222222; --gray: #717171; --border: #DDDDDD; --bg-light: #F7F7F7; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-light); color: var(--dark); margin: 0; }
+        .form-container { max-width: 800px; margin: 40px auto; background: #fff; padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        header { margin-bottom: 32px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+        .form-section { margin-bottom: 30px; }
+        .section-title { font-size: 18px; font-weight: 600; margin-bottom: 15px; display: block; }
+        .form-group { margin-bottom: 20px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        input[type="text"], input[type="number"], textarea { width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 8px; box-sizing: border-box; }
+        
+        /* Categories */
+        .category-selection { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+        .category-option { border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: all 0.2s; }
+        .category-option input { display: none; }
+        .category-option:has(input:checked) { border-color: var(--dark); background: #f9f9f9; box-shadow: 0 0 0 1px var(--dark); }
+        
+        /* Amenities */
+        .amenities-selection { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+        .amenity-option { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+
+        /* Previews - Logic for stability */
+        #previewContainer { display: flex; flex-wrap: wrap; gap: 15px; padding: 10px 0; }
+        .preview-item { position: relative; width: 90px; height: 90px; flex-shrink: 0; }
+        .preview-item img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+        
+        /* The X button fixed to top right of the image */
+        .remove-btn { 
+            position: absolute; top: -8px; right: -8px; 
+            background: var(--dark); color: white; border: none; 
+            border-radius: 50%; width: 22px; height: 22px; 
+            cursor: pointer; font-size: 12px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 10;
+        }
+
+        .file-drop-zone { border: 2px dashed var(--border); padding: 30px; border-radius: 12px; text-align: center; position: relative; background: #fafafa; cursor: pointer; }
+        button[type="submit"] { width: 100%; background: linear-gradient(to right, var(--brand), var(--brand-dark)); color: white; border: none; padding: 18px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <%- include('../partials/navigation') %>
+    
+    <main>
+        <div class="form-container">
+            <header>
+                <h1><%= editing ? "Update listing" : "Register your home" %></h1>
+                <p><%= editing ? "Modify your property details below" : "Tell us about your space and start hosting today." %></p>
+            </header>
+
+            <div id="ejs-data" 
+                 data-editing="<%= editing %>" 
+                 data-photos='<%- JSON.stringify(editing && refill.Photos ? refill.Photos : []) %>'>
+            </div>
+
+            <form action="/host/<%= editing ? 'edit-home' : 'add-home' %>" method="POST" enctype="multipart/form-data">
+                
+                <div class="form-section">
+                    <span class="section-title">Property Category</span>
+                    <div class="category-selection">
+                        <% const categories = [
+                            { name: 'Trending', icon: 'fa-fire' },
+                            { name: 'Iconic Cities', icon: 'fa-city' },
+                            { name: 'Beachfront', icon: 'fa-umbrella-beach' },
+                            { name: 'Skiing', icon: 'fa-person-skiing' },
+                            { name: 'Camping', icon: 'fa-tent' },
+                            { name: 'Amazing Pools', icon: 'fa-person-swimming' }
+                        ]; %>
+                        <% categories.forEach(cat => { %>
+                            <label class="category-option">
+                                <input type="checkbox" name="category" value="<%= cat.name %>" 
+                                    <%= (editing && refill.Category && refill.Category.includes(cat.name)) ? 'checked' : '' %>>
+                                <i class="fa-solid <%= cat.icon %>"></i>
+                                <span><%= cat.name %></span>
+                            </label>
+                        <% }); %>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <span class="section-title">General Information</span>
+                    <div class="form-group">
+                        <input type="text" name="HouseName" placeholder="Property Name" value="<%= editing ? refill.HouseName : '' %>" required />
+                    </div>
+                    <div class="form-row">
+                        <input type="number" name="Price" placeholder="Price (Rs.)" value="<%= editing ? refill.Price : '' %>" required />
+                        <input type="text" name="LocationName" placeholder="Location" value="<%= editing ? refill.LocationName : '' %>" required />
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <span class="section-title">Description</span>
+                    <div class="form-group">
+                        <textarea name="Description" rows="5" placeholder="Description..." required><%=refill.Description%></textarea>
+                    </div>
+                </div>
+
+
+                <div class="form-section">
+                    <span class="section-title">Amenities</span>
+                    <div class="amenities-selection">
+                        <% const amenitiesList = [{val:'wifi', icon:'fa-wifi', label:'WiFi'}, {val:'ac', icon:'fa-snowflake', label:'AC'}, {val:'kitchen', icon:'fa-kitchen-set', label:'Kitchen'}, {val:'parking', icon:'fa-car', label:'Parking'}]; %>
+                        <% amenitiesList.forEach(amn => { %>
+                            <label class="amenity-option">
+                                <input type="checkbox" name="amenities" value="<%= amn.val %>" 
+                                    <%= (editing && refill.Amenities && refill.Amenities.includes(amn.val)) ? 'checked' : '' %>> 
+                                <i class="fa-solid <%= amn.icon %>"></i> <%= amn.label %>
+                            </label>
+                        <% }); %>
+                    </div>
+                </div>
+
+
+
+
+
+
+
+
+
+                                <div class="form-section">
+    <span class="section-title">Hosting Details & Rules</span>
+    
+    <div class="form-group">
+        <label style="font-size: 14px; color: #666; margin-bottom: 8px; display: block;">Welcome Message for Guests</label>
+        <textarea name="hostMessage" rows="3" placeholder="e.g. Welcome to my home! I am a local artist..."><%=refill.hostMessage%></textarea>
+    </div>
+
+    <div class="form-row" style="gap: 30px; margin-top: 15px;">
+        <div class="toggle-group">
+            <p style="font-weight: 600; font-size: 14px; margin-bottom: 10px;">Allow Self Check-in?</p>
+<label>
+        <input type="radio" name="selfCheckIn" value="true" 
+        <%= (refill.selfCheckIn === true) ? 'checked' : '' %> required> 
+        Yes
+    </label>
+            <label style="margin-left: 15px;"><input type="radio" name="selfCheckIn" value="false"
+                <%= (refill?.selfCheckIn === false) ? 'checked' : '' %>> No</label>
+        </div>
+
+        <div class="toggle-group">
+            <p style="font-weight: 600; font-size: 14px; margin-bottom: 10px;">Full refund (48h notice)?</p>
+            <label><input type="radio" name="allowRefund" value="true" <%= (refill.allowRefund === true) ? 'checked' : '' %>> Yes</label>
+            <label style="margin-left: 15px;"><input type="radio" name="allowRefund" value="false" <%= (refill.allowRefund === false) ? 'checked' : '' %>> No</label>
+        </div>
+    </div>
+</div>
+
+                <div class="form-section">
+                    <span class="section-title">Photos</span>
+                    <div id="previewContainer"></div> 
+                    <div class="file-drop-zone" id="dropZone">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <p id="fileName">Click to add more photos</p>
+                        <input type="file" id="Photo" name="Photo" accept="image/*" multiple 
+                               style="position: absolute; inset:0; opacity:0; cursor:pointer;">
+                    </div>
+                </div>
+
+                <input type="hidden" name="_id" value="<%= editing ? refill._id : '' %>" />
+                <button type="submit"><%= editing ? "Update Listing" : "List Property" %></button>
+            </form>
+        </div>
+    </main>
+
+<script>
+    const fileInput = document.getElementById('Photo');
+    const fileNameDisplay = document.getElementById('fileName');
+    const form = document.querySelector('form');
+    const previewContainer = document.getElementById('previewContainer');
+    const ejsData = document.getElementById('ejs-data');
+    
+    let fileList = []; 
+
+    // Pure JavaScript fetching server data from HTML attributes
+    const isEditing = ejsData.getAttribute('data-editing') === 'true';
+    const initialPhotos = JSON.parse(ejsData.getAttribute('data-photos'));
+    async function restoreExistingPhotos(photoUrls) {
+        if (!photoUrls || !Array.isArray(photoUrls)) return;
+        for (const url of photoUrls) {
+            try {
+                const cleanUrl = '/' + url.replace(/\\/g, '/');
+                console.log(cleanUrl)
+                const response = await fetch(cleanUrl);
+                const blob = await response.blob();
+                console.log(blob)
+                const fileName = url.split(/[\\/]/).pop();
+                const file = new File([blob], fileName, { type: blob.type });
+                fileList.push(file);
+            } catch (e) { console.error("Could not load photo:", url); }
+        }
+        renderPreviews();
+    }
+
+    // Call restore if editing - NO EJS tags here!
+    if (isEditing && initialPhotos.length > 0) {
+        restoreExistingPhotos(initialPhotos);
+    }
+
+    fileInput.addEventListener('change', function() {
+        for (const file of this.files) { fileList.push(file); }
+        renderPreviews();
+        this.value = ""; 
+    });
+
+    function renderPreviews() {
+        previewContainer.innerHTML = ""; 
+        fileNameDisplay.innerText = fileList.length > 0 ? `${fileList.length} Photo(s) total` : "Click to add more photos";
+        
+        fileList.forEach((file, index) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const div = document.createElement('div');
+                div.className = 'preview-item';
+                div.innerHTML = `
+                    <img src="${e.target.result}">
+                    <button type="button" class="remove-btn" onclick="removeFile(event, ${index})">×</button>
+                `;
+                previewContainer.appendChild(div);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    window.removeFile = (e, index) => {
+        e.preventDefault();
+        fileList.splice(index, 1);
+        renderPreviews();
+    };
+
+    form.addEventListener('submit', (e) => {
+        const categories = document.querySelectorAll('input[name="category"]:checked');
+        if (categories.length === 0) { 
+            e.preventDefault();
+            alert("Please select a category."); 
+            return; 
+        }
+        
+        if (fileList.length === 0) { 
+            e.preventDefault();
+            alert("Please upload at least one photo."); 
+            return; 
+        }
+
+
+        const dataTransfer = new DataTransfer();
+        fileList.forEach(file => dataTransfer.items.add(file));
+        fileInput.files = dataTransfer.files; 
+    });
+</script>
+</body>
+</html>

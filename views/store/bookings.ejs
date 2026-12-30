@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings | StayEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="bookings.css">
+    <link rel="stylesheet" href="navigation.css">
+</head>
+<body>
+<%- include('../partials/navigation') %>
+
+    <main class="bookings-container">
+        <header class="bookings-header">
+            <h1>My Bookings</h1>
+            <p>Manage your reservations and travel history.</p>
+        </header>
+
+        <div class="bookings-list">
+
+
+  <form action="https://rc-epay.esewa.com.np/api/epay/main/v2/form" id="esewaForm" method="POST">
+ <input type="hidden" id="amount" name="amount" value="100" required>
+ <input type="hidden" id="tax_amount" name="tax_amount" value ="0" required>
+ <input type="hidden" id="total_amount" name="total_amount" value="110" required>
+ <input type="hidden" id="transaction_uuid" name="transaction_uuid" value="241028" required>
+ <input type="hidden" id="product_code" name="product_code" value ="EPAYTEST" required>
+ <input type="hidden" id="product_service_charge" name="product_service_charge" value="0" required>
+ <input type="hidden" id="product_delivery_charge" name="product_delivery_charge" value="150" required>
+ <input type="hidden" id="success_url" name="success_url" value="http://localhost:3009/payment-successPage" style="display: none;" required>
+ <input type="hidden" id="failure_url" name="failure_url" value="http://localhost:3009/payment-failPage"style="display: none;" required>
+ <input type="hidden" id="signed_field_names" name="signed_field_names" value="total_amount,transaction_uuid,product_code" required>
+ <input type="hidden" id="signature" name="signature" value="i94zsd3oXF6ZsSr/kGqT4sSzYQzjj1W/waxjWyRwaME=" required>
+
+ </form>
+
+        </div>
+    </main>
+
+    <div id="cancelModal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+            <h3>Cancel this booking?</h3>
+            <p>You will receive a refund of <strong>Rs. 42,000</strong> based on the 48-hour cancellation policy.</p>
+            <div class="modal-footer">
+                <button class="btn-ghost" onclick="closeCancelModal()">Keep Booking</button>
+                <button class="btn-danger" onclick="confirmCancellation()">Confirm Cancellation</button>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+<script>
+(async function fetchBooking(){
+
+ const response = await fetch("http://localhost:3009/getBooking",{
+    credentials:"include"
+ })
+ const  data = await response.json();
+
+ const bookingsList = document.querySelector('.bookings-list')
+ 
+ data.bookings.forEach(item => {
+
+const checkIn = new Date(item.CheckInDate);
+const checkOut = new Date(item.CheckOutDate);
+
+const options = {
+  month: "short",
+  day: "numeric",
+  year: "numeric"
+};
+
+const formattedCheckIn = checkIn
+  .toLocaleDateString("en-US", options)
+  .replace(",", "");
+
+const formattedCheckOut = checkOut
+  .toLocaleDateString("en-US", options)
+  .replace(",", "");
+
+const div = document.createElement("div")
+const image = item.HomeId?.Photos[0].split("\\")[1];
+div.className = "booking-card"
+if(item.Status === "Completed"){
+div.innerHTML =`
+
+                <div class="booking-image">
+                    <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800" alt="Beach House">
+                    <span class="status-badge completed">COMPLETED</span>
+                </div>
+
+                <div class="booking-info">
+                    <div class="info-top">
+                        <h2>Coastal Serenity Suite</h2>
+                        <p class="location"><i class="fa-solid fa-location-dot"></i> Goa, India</p>
+                    </div>
+                    
+                    <div class="stay-grid">
+                        <div class="stay-item">
+                            <label>DATES</label>
+                            <p>Nov 10 - Nov 15, 2025</p>
+                        </div>
+                        <div class="stay-item">
+                            <label>GUESTS</label>
+                            <p>3 Guests</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="booking-actions">
+                    <button class="btn-primary">Book Again</button>
+                    <button class="btn-outline">Leave a Review</button>
+                </div>
+                
+`
+}else{
+
+    const BookedStatus = item.Status==="Pending"?"PENDING":"CONFIRMEND";
+    
+    div.innerHTML =`
+<div class="booking-image">
+                    <img src="http://localhost:3009/uploads/${image}" alt="Modern Villa">
+                    <span class="status-badge confirmed" style="background-color:${BookedStatus === "CONFIRMEND" ? "#3AC430" : "#FE9705"}">${BookedStatus}</span>
+                </div>
+
+                <div class="booking-info">
+                    <div class="info-top">
+                        <h2>${item.HomeId.HouseName}</h2>
+                        <p class="location"><i class="fa-solid fa-location-dot"></i> ${item.HomeId.LocationName}</p>
+                    </div>
+                    
+                    <div class="stay-grid">
+                        <div class="stay-item">
+                            <label>CHECK-IN</label>
+                            <p>${item.CheckInDate}</p>
+                        </div>
+                        <div class="stay-item">
+                            <label>CHECK-OUT</label>
+                            <p>${item.CheckOutDate}</p>
+                        </div>
+                        <div class="stay-item">
+                            <label>GUESTS</label>
+                            <p>${item.Guest} Adults</p>
+                        </div>
+                        <div class="stay-item">
+                            <label>TOTAL PAID</label>
+                            <p class="price">Rs. ${item.Total}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="booking-actions">
+
+                    <button class="btn-primary"><i class="fa-regular fa-comment"></i> Message Host</button>
+                    <button class="btn-outline" id="reserver-btn" style="display:${BookedStatus==="PENDING"?"block":"none"}">${BookedStatus==="PENDING"?"Reserve Now":"Cancel"}</button>
+                    <a href="#" class="receipt-link">View Receipt</a>
+                </div>
+    
+    `
+    
+
+    div.querySelector("#reserver-btn").addEventListener("click",()=>{
+      reserveHome(item._id,item.Total)
+    })
+
+}
+
+bookingsList.appendChild(div);
+
+ });
+ 
+
+
+})();
+
+
+</script>
+
+
+    
+<script>
+    
+async function reserveHome(BookId,total){
+  const form = document.getElementById("esewaForm");
+const params = new URLSearchParams();
+
+ params.append('BookId', BookId);
+ params.append('total', total);
+  const response = await fetch('http://localhost:3009/initOrder', {
+    method: 'Post',
+    headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+            },
+    body: params,
+    credentials: 'include',
+
+  });
+
+
+const data = await response.json();
+const priceBox = document.querySelector('.price-box')
+document.getElementById('transaction_uuid').value = data.transaction_uuid;
+document.getElementById('product_code').value = data.product_code;
+document.getElementById('signature').value = data.signature;
+document.getElementById('amount').value = data.amount;
+document.getElementById('product_delivery_charge').value = data.product_delivery_charge;
+document.getElementById('total_amount').value = data.total_amount;
+
+
+form.submit();
+ 
+
+}
+</script>
+
+    <script>
+
+let currentBookingId = null;
+
+function openCancelModal(id) {
+    currentBookingId = id;
+    const modal = document.getElementById('cancelModal');
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden'; // Stop scrolling
+}
+
+function closeCancelModal() {
+    const modal = document.getElementById('cancelModal');
+    modal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+function confirmCancellation() {
+    // In a real app, you would send a Fetch/POST request here
+    console.log("Cancelling booking ID:", currentBookingId);
+    
+    // UI Simulation: Remove the card from the list
+    if (currentBookingId) {
+        const card = document.getElementById(`booking-${currentBookingId}`);
+        card.style.opacity = '0';
+        card.style.transform = 'translateX(20px)';
+        
+        setTimeout(() => {
+            card.remove();
+            alert("Booking successfully cancelled. Refund is being processed.");
+        }, 300);
+    }
+    
+    closeCancelModal();
+}
+
+// Close modal if user clicks outside of the content box
+window.onclick = function(event) {
+    const modal = document.getElementById('cancelModal');
+    if (event.target == modal) {
+        closeCancelModal();
+    }
+}
+
+    </script>
+</body>
+</html>

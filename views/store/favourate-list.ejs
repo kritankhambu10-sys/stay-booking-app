@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= pageTitle %></title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/navigation.css">
+  
+  <style>
+    :root {
+      --brand: #FF385C;
+      --dark: #222222;
+      --gray: #717171;
+      --white: #ffffff;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--white);
+      color: var(--dark);
+    }
+
+    .container {
+      padding: 40px 5%;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    /* Listing Grid - Matched to Index */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 40px 24px;
+    }
+
+    .home-card {
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    /* Image Wrapper - Matched to Index */
+    .image-wrapper {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .home-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: 0.5s ease;
+    }
+
+    .home-card:hover .home-photo {
+      transform: scale(1.05);
+    }
+
+    /* Wishlist/Delete Button - Matched to Index style */
+    .delete-form {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      z-index: 5;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #FF385C; /* Red because it is already favorited */
+      font-size: 20px;
+      -webkit-text-stroke: 2px white;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+      transition: 0.2s;
+    }
+
+    .delete-btn:hover {
+      transform: scale(1.1);
+    }
+
+    /* Info Section - Matched to Index Layout */
+    .home-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .info-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .home-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rating {
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .home-location {
+      font-size: 14px;
+      color: var(--gray);
+      margin: 0;
+    }
+
+    .card-price {
+      margin-top: 6px;
+      font-size: 15px;
+      color: var(--dark);
+    }
+
+    .card-price b {
+      font-weight: 800;
+    }
+
+    /* Optional View Details Link */
+    .view-details-link {
+      text-decoration: none;
+      color: inherit;
+    }
+  </style>
+</head>
+<body>
+  <%- include('../partials/navigation') %>
+
+  <main class="container">
+    <header class="page-header">
+      <h1>Your Favourites</h1>
+      <p style="color: var(--gray); font-size: 14px;"><%= favourates.length %> saved properties</p>
+    </header>
+
+    <div class="card-grid">
+      <% favourates.forEach((h) => { %>
+        <div class="home-card">
+          <a href="/home/<%= h._id %>" class="view-details-link">
+            <div class="image-wrapper">
+              <img src="<%= h.Photos[0]%>" alt="<%= h.HouseName %>" class="home-photo">
+              
+              <div class="rating-badge" style="display:none;"></div> <form action="/favourates/delete/<%= h._id %>" method="POST" class="delete-form">
+                <button type="submit" class="delete-btn">
+                  <i class="fa-solid fa-heart"></i>
+                </button>
+              </form>
+            </div>
+
+            <div class="home-info">
+              <div class="info-header">
+                <h2 class="home-name"><%= h.HouseName %></h2>
+                <span class="rating"><i class="fa-solid fa-star"></i> <%= h.Rating %></span>
+              </div>
+              <p class="home-location"><%= h.LocationName %></p>
+              <p class="card-price"><b>Rs. <%= h.Price %></b> night</p>
+            </div>
+          </a>
+        </div>
+      <% }) %>
+    </div>
+  </main>
+
+  <script>
+    // Stop the card click from triggering if they just want to delete
+    document.querySelectorAll('.delete-form').forEach(form => {
+      form.addEventListener('click', (e) => e.stopPropagation());
+    });
+  </script>
+</body>
+</html>

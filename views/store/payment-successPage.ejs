@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Success</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      text-align: center;
+      background: #fff;
+      padding: 50px 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    .icon {
+      font-size: 80px;
+      color: #4CAF50;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      color: #333;
+    }
+
+    p {
+      color: #666;
+      font-size: 18px;
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 30px;
+      padding: 12px 30px;
+      background: #4CAF50;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #45a049;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">✅</div>
+    <h1>Payment Successful!</h1>
+    <p>Your payment has been pro-cessed successfully.<br>Thank you for your order.</p>
+    <a href="http://localhost:3009/bookings" class="btn">Back to Home</a>
+  </div>
+
+<script>
+     // Get the URL parameter
+
+     async function payment(){
+  const params = new URLSearchParams(window.location.search);
+  const encodedData = params.get('data');
+
+  if (encodedData) {
+    const decodedData = atob(encodedData);
+    const paymentData = JSON.parse(decodedData);
+const status = paymentData.status;
+
+   if(status =="COMPLETE"){
+  console.log(status)
+      const params = new URLSearchParams();
+       params.append('UUID', paymentData.transaction_uuid);
+       console.log(params)
+   const response = await fetch("http://localhost:3009/paymentDone", {
+      method: "POST",
+       headers: {"Content-Type": "application/x-www-form-urlencoded"},
+      body: params,
+      credentials: "include"
+    })
+    const data = await response.json();
+  
+
+  // }
+}}
+     }
+
+payment();
+</script>
+
+  
+</body>
+</html>
